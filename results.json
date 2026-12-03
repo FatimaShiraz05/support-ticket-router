@@ -1,0 +1,434 @@
+{
+ "train_messages": 10003,
+ "test_messages": 3080,
+ "intents": 77,
+ "teams": 8,
+ "chosen_C": 30,
+ "auto_at": 0.7022,
+ "urgent_at": 0.2195,
+ "intent_accuracy": 0.9295454545454546,
+ "baseline_intent_accuracy": 0.8938311688311689,
+ "team_accuracy_if_all_routed": 0.9782467532467533,
+ "baseline_team_accuracy": 0.9584415584415584,
+ "auto_routed": 2930,
+ "auto_routed_share": 0.9512987012987013,
+ "auto_routed_right": 2907,
+ "auto_routed_accuracy": 0.9921501706484641,
+ "urgent_messages": 280,
+ "urgent_flagged": 277,
+ "false_alarms": 15,
+ "not_urgent_messages": 2800,
+ "other_messages": 35,
+ "other_sent_to_person": 30,
+ "ms_per_message": 2.3,
+ "teams_table": [
+  {
+   "team": "Account and identity",
+   "messages": 360,
+   "routed_to_team": 359,
+   "of_these_right": 357,
+   "left_for_person": 3
+  },
+  {
+   "team": "Card orders and delivery",
+   "messages": 520,
+   "routed_to_team": 506,
+   "of_these_right": 500,
+   "left_for_person": 19
+  },
+  {
+   "team": "Card use and payments",
+   "messages": 520,
+   "routed_to_team": 491,
+   "of_these_right": 487,
+   "left_for_person": 27
+  },
+  {
+   "team": "Cash and ATM",
+   "messages": 200,
+   "routed_to_team": 185,
+   "of_these_right": 184,
+   "left_for_person": 15
+  },
+  {
+   "team": "Fees and exchange rates",
+   "messages": 480,
+   "routed_to_team": 461,
+   "of_these_right": 456,
+   "left_for_person": 20
+  },
+  {
+   "team": "Security and fraud",
+   "messages": 240,
+   "routed_to_team": 214,
+   "of_these_right": 212,
+   "left_for_person": 24
+  },
+  {
+   "team": "Top-ups",
+   "messages": 320,
+   "routed_to_team": 305,
+   "of_these_right": 303,
+   "left_for_person": 17
+  },
+  {
+   "team": "Transfers",
+   "messages": 440,
+   "routed_to_team": 409,
+   "of_these_right": 408,
+   "left_for_person": 25
+  }
+ ],
+ "wrong_routes": [
+  {
+   "message": "Where can I view my PIN?",
+   "right_team": "Card use and payments",
+   "sent_to": "Card orders and delivery",
+   "confidence": 0.98
+  },
+  {
+   "message": "How do I top up my card?",
+   "right_team": "Transfers",
+   "sent_to": "Top-ups",
+   "confidence": 0.961
+  },
+  {
+   "message": "I wasn't charged the correct amount for an item I purchased, how can I fix this?",
+   "right_team": "Card use and payments",
+   "sent_to": "Fees and exchange rates",
+   "confidence": 0.949
+  },
+  {
+   "message": "I would like to know why my payment is still pending, can you help?",
+   "right_team": "Transfers",
+   "sent_to": "Card use and payments",
+   "confidence": 0.911
+  },
+  {
+   "message": "How much does it cost in fees to use your card?",
+   "right_team": "Card orders and delivery",
+   "sent_to": "Fees and exchange rates",
+   "confidence": 0.892
+  },
+  {
+   "message": "How do I freeze my account?",
+   "right_team": "Security and fraud",
+   "sent_to": "Account and identity",
+   "confidence": 0.891
+  },
+  {
+   "message": "Can you tell me what the transfer policy is?",
+   "right_team": "Fees and exchange rates",
+   "sent_to": "Transfers",
+   "confidence": 0.88
+  },
+  {
+   "message": "The transfer is coming up as pending the payment is due today. Will I be charged a fee?",
+   "right_team": "Transfers",
+   "sent_to": "Fees and exchange rates",
+   "confidence": 0.877
+  },
+  {
+   "message": "Can I top up using an international card",
+   "right_team": "Fees and exchange rates",
+   "sent_to": "Card orders and delivery",
+   "confidence": 0.832
+  },
+  {
+   "message": "I am concerned about the security in my account and would like to make a dispute.",
+   "right_team": "Security and fraud",
+   "sent_to": "Account and identity",
+   "confidence": 0.825
+  },
+  {
+   "message": "Is it possible for me to get money out in a different currency?",
+   "right_team": "Transfers",
+   "sent_to": "Fees and exchange rates",
+   "confidence": 0.823
+  },
+  {
+   "message": "Can I make multiple online transactions with my virtual card?",
+   "right_team": "Card use and payments",
+   "sent_to": "Card orders and delivery",
+   "confidence": 0.82
+  },
+  {
+   "message": "How do I deposit my paycheck to this account?",
+   "right_team": "Transfers",
+   "sent_to": "Top-ups",
+   "confidence": 0.82
+  },
+  {
+   "message": "im not sure what this charge is for",
+   "right_team": "Fees and exchange rates",
+   "sent_to": "Security and fraud",
+   "confidence": 0.801
+  },
+  {
+   "message": "Where is the money I pushed it's on my mobile app as being withdrawn.",
+   "right_team": "Cash and ATM",
+   "sent_to": "Security and fraud",
+   "confidence": 0.796
+  },
+  {
+   "message": "How can I fix my card, it got declined twice.",
+   "right_team": "Transfers",
+   "sent_to": "Card use and payments",
+   "confidence": 0.786
+  },
+  {
+   "message": "It's been two weeks, why has the transaction for $1.00 not been reversed?",
+   "right_team": "Fees and exchange rates",
+   "sent_to": "Card use and payments",
+   "confidence": 0.75
+  },
+  {
+   "message": "Why does my account not accept cash deposits?",
+   "right_team": "Transfers",
+   "sent_to": "Cash and ATM",
+   "confidence": 0.742
+  },
+  {
+   "message": "How do i finalize a card payment",
+   "right_team": "Card use and payments",
+   "sent_to": "Card orders and delivery",
+   "confidence": 0.738
+  },
+  {
+   "message": "Why was my account deducted from a seller when I didn't approve of it?",
+   "right_team": "Security and fraud",
+   "sent_to": "Card use and payments",
+   "confidence": 0.736
+  },
+  {
+   "message": "May I receive a different card pin",
+   "right_team": "Card use and payments",
+   "sent_to": "Card orders and delivery",
+   "confidence": 0.731
+  },
+  {
+   "message": "Are there restrictions for my disposable card since it does not seem to be working?",
+   "right_team": "Card use and payments",
+   "sent_to": "Card orders and delivery",
+   "confidence": 0.723
+  },
+  {
+   "message": "what is this charge on my account",
+   "right_team": "Security and fraud",
+   "sent_to": "Fees and exchange rates",
+   "confidence": 0.706
+  }
+ ],
+ "other_table": [
+  {
+   "type": "unrelated",
+   "text": "What time does your restaurant close on Sunday?",
+   "sent_to": "Person decides",
+   "confidence": 0.326
+  },
+  {
+   "type": "unrelated",
+   "text": "Can you recommend a good laptop for university?",
+   "sent_to": "Person decides",
+   "confidence": 0.574
+  },
+  {
+   "type": "unrelated",
+   "text": "My washing machine is leaking water",
+   "sent_to": "Person decides",
+   "confidence": 0.355
+  },
+  {
+   "type": "unrelated",
+   "text": "I want to change my flight to Penang",
+   "sent_to": "Person decides",
+   "confidence": 0.348
+  },
+  {
+   "type": "unrelated",
+   "text": "Where is my pizza? I ordered an hour ago",
+   "sent_to": "Person decides",
+   "confidence": 0.481
+  },
+  {
+   "type": "unrelated",
+   "text": "How do I reset my wifi router?",
+   "sent_to": "Person decides",
+   "confidence": 0.683
+  },
+  {
+   "type": "unrelated",
+   "text": "The shoes I bought are too small",
+   "sent_to": "Person decides",
+   "confidence": 0.491
+  },
+  {
+   "type": "unrelated",
+   "text": "Do you have vacancies for an internship?",
+   "sent_to": "Person decides",
+   "confidence": 0.687
+  },
+  {
+   "type": "unrelated",
+   "text": "My gym membership should have ended last month",
+   "sent_to": "Person decides",
+   "confidence": 0.375
+  },
+  {
+   "type": "unrelated",
+   "text": "Can I bring my dog to the hotel?",
+   "sent_to": "Person decides",
+   "confidence": 0.325
+  },
+  {
+   "type": "unrelated",
+   "text": "Please send me the notes from yesterday's lecture",
+   "sent_to": "Person decides",
+   "confidence": 0.23
+  },
+  {
+   "type": "unrelated",
+   "text": "What is the weather in Kuala Lumpur tomorrow?",
+   "sent_to": "Person decides",
+   "confidence": 0.361
+  },
+  {
+   "type": "unrelated",
+   "text": "The parcel arrived with a broken lid",
+   "sent_to": "Person decides",
+   "confidence": 0.454
+  },
+  {
+   "type": "unrelated",
+   "text": "Can you translate this letter for me?",
+   "sent_to": "Person decides",
+   "confidence": 0.366
+  },
+  {
+   "type": "unrelated",
+   "text": "I need a doctor's appointment this week",
+   "sent_to": "Person decides",
+   "confidence": 0.617
+  },
+  {
+   "type": "other bank topic",
+   "text": "I would like to apply for a mortgage",
+   "sent_to": "Person decides",
+   "confidence": 0.588
+  },
+  {
+   "type": "other bank topic",
+   "text": "What interest do you pay on fixed deposits?",
+   "sent_to": "Transfers",
+   "confidence": 0.866
+  },
+  {
+   "type": "other bank topic",
+   "text": "Can I buy shares through your app?",
+   "sent_to": "Person decides",
+   "confidence": 0.242
+  },
+  {
+   "type": "other bank topic",
+   "text": "I want to take a car loan over five years",
+   "sent_to": "Person decides",
+   "confidence": 0.24
+  },
+  {
+   "type": "other bank topic",
+   "text": "Do you offer travel insurance?",
+   "sent_to": "Account and identity",
+   "confidence": 0.808
+  },
+  {
+   "type": "other bank topic",
+   "text": "How do I open a joint account with my wife?",
+   "sent_to": "Account and identity",
+   "confidence": 0.75
+  },
+  {
+   "type": "other bank topic",
+   "text": "I need a bank statement for my visa application",
+   "sent_to": "Person decides",
+   "confidence": 0.649
+  },
+  {
+   "type": "other bank topic",
+   "text": "Can my company get a business account?",
+   "sent_to": "Person decides",
+   "confidence": 0.51
+  },
+  {
+   "type": "other bank topic",
+   "text": "What is the minimum salary for a credit card?",
+   "sent_to": "Person decides",
+   "confidence": 0.538
+  },
+  {
+   "type": "other bank topic",
+   "text": "Please increase my credit limit",
+   "sent_to": "Top-ups",
+   "confidence": 0.795
+  },
+  {
+   "type": "other language",
+   "text": "Kad saya hilang semalam",
+   "sent_to": "Person decides",
+   "confidence": 0.27
+  },
+  {
+   "type": "other language",
+   "text": "Mera card abhi tak nahi aaya",
+   "sent_to": "Person decides",
+   "confidence": 0.534
+  },
+  {
+   "type": "other language",
+   "text": "Duit saya belum masuk lagi",
+   "sent_to": "Person decides",
+   "confidence": 0.522
+  },
+  {
+   "type": "other language",
+   "text": "Mere paise kat gaye lekin transfer nahi hua",
+   "sent_to": "Person decides",
+   "confidence": 0.589
+  },
+  {
+   "type": "other language",
+   "text": "Bagaimana saya nak tukar nombor PIN?",
+   "sent_to": "Person decides",
+   "confidence": 0.478
+  },
+  {
+   "type": "no meaning",
+   "text": "asdf asdf qwer",
+   "sent_to": "Person decides",
+   "confidence": 0.344
+  },
+  {
+   "type": "no meaning",
+   "text": "hello",
+   "sent_to": "Person decides",
+   "confidence": 0.471
+  },
+  {
+   "type": "no meaning",
+   "text": "???",
+   "sent_to": "Person decides",
+   "confidence": 0.311
+  },
+  {
+   "type": "no meaning",
+   "text": "ok thanks",
+   "sent_to": "Person decides",
+   "confidence": 0.326
+  },
+  {
+   "type": "no meaning",
+   "text": "test test test",
+   "sent_to": "Account and identity",
+   "confidence": 0.713
+  }
+ ]
+}
