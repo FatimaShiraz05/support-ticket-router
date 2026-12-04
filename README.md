@@ -66,6 +66,22 @@ pytest
 
 One of the tests counts the published numbers again from the raw test file, without using `train.py`.
 
+## The Sorting Room (dashboard with saved records)
+
+![The Sorting Room dashboard with sample tickets](screenshots/sorting-room.png)
+
+```bash
+python dashboard/server.py
+```
+
+Then open http://127.0.0.1:8510. A message flies to its team's box, and every ticket is saved in a SQLite file (`dashboard/tickets.db`).
+
+- Search, filter, change the status, write notes, and drag a ticket to another team. Every change is kept in the ticket's history.
+- Counts how often a person corrected the model
+- CSV import and download, dark and light mode, works on a phone-sized screen
+
+It has no login and only opens on the same computer. The online demo above is the Streamlit app, not this dashboard. The sample tickets are messages from the test set with made-up customers, dates and statuses.
+
 ## Files
 
 | File | What it does |
@@ -75,6 +91,7 @@ One of the tests counts the published numbers again from the raw test file, with
 | `train.py` | Training, limits and the final test |
 | `teams.py` | Which topic belongs to which team |
 | `app.py` | Streamlit app: one message, a CSV file, test results |
+| `dashboard/` | The Sorting Room: `store.py` (database), `server.py`, `index.html` |
 | `other_messages.csv` | My 35 messages outside the training topics |
 
 ## Data and licences
