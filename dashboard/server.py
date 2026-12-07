@@ -17,7 +17,7 @@ from urllib.parse import parse_qs, urlsplit
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
-from store import BOXES, MAX_IMPORT, STATUSES, Store, stamp  # noqa: E402
+from store import MAX_IMPORT, STATUSES, Store, stamp  # noqa: E402
 
 MAX_BODY = 3_000_000
 
