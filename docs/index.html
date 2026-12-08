@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Support Ticket Router: animated demo</title>
+<meta name="description" content="Animated replay of a real run: 12 bank customer messages routed to the right team by a small language model on a CPU. Unsure messages go to a person, urgent ones are flagged.">
+<style>
+  :root{
+    --bg:#f6f8fb; --card:#ffffff; --ink:#1d2733; --muted:#5d6b7a; --line:#e3e8ef;
+    --blue:#2463eb; --blue-soft:#e8efff; --green:#15803d; --green-soft:#e7f6ec;
+    --amber:#a16207; --amber-soft:#fdf3dc; --red:#b42318; --red-soft:#fdecea; --gray-soft:#eef1f5;
+    --radius:14px; --shadow:0 1px 2px rgba(16,24,40,.06),0 4px 14px rgba(16,24,40,.06);
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Segoe UI",system-ui,-apple-system,sans-serif}
+  main{max-width:1120px;margin:0 auto;padding:28px 20px 48px}
+  header h1{font-size:26px;margin:0 0 4px;letter-spacing:-.01em}
+  header p{margin:0;color:var(--muted)}
+  .note{display:inline-block;margin-top:10px;background:var(--amber-soft);color:var(--amber);border-radius:999px;padding:3px 12px;font-size:13px}
+  .controls{display:flex;gap:10px;align-items:center;margin:22px 0 16px;flex-wrap:wrap}
+  button{font:inherit;border:0;border-radius:10px;padding:9px 16px;cursor:pointer;font-weight:600}
+  .primary{background:var(--blue);color:#fff}
+  .primary:hover{filter:brightness(1.08)}
+  .secondary{background:var(--card);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}
+  button:disabled{opacity:.5;cursor:default}
+  .status{color:var(--muted);font-size:14px}
+
+  .pipeline{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+  .stage{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:14px;position:relative;border:2px solid transparent;transition:border-color .3s,transform .3s}
+  .stage.active{border-color:var(--blue);transform:translateY(-2px)}
+  .stage.done{border-color:var(--green)}
+  .stage .num{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+  .stage h3{margin:2px 0 4px;font-size:16px}
+  .stage p{margin:0;color:var(--muted);font-size:13px}
+
+  .grid{display:grid;grid-template-columns:1.2fr 1fr;gap:16px}
+  .grid>*{min-width:0}
+  .card{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:16px}
+  .card h2{font-size:16px;margin:0 0 10px;display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:4px 10px}
+  .card h2 small{font-weight:400;color:var(--muted);font-size:13px}
+
+  .inbox{display:flex;flex-direction:column;gap:6px}
+  .msg{display:grid;grid-template-columns:52px 1fr auto;gap:8px;align-items:start;border:1px solid var(--line);border-radius:10px;padding:7px 10px;font-size:13.5px;transition:background .3s,border-color .3s,opacity .4s}
+  .msg.scan{background:var(--blue-soft);border-color:var(--blue)}
+  .msg.gone{opacity:.75}
+  .msg .id{font-family:ui-monospace,Consolas,monospace;font-size:12px;color:var(--muted);padding-top:1px}
+  .msg .res{font-size:12px;color:var(--muted);display:block;margin-top:2px;min-height:0}
+  .tag{display:inline-block;border-radius:999px;padding:1px 9px;font-size:12px;font-weight:600;white-space:nowrap}
+  .tag.urgent{background:var(--red-soft);color:var(--red)}
+  .tag.person{background:var(--amber-soft);color:var(--amber)}
+  .tag.team{background:var(--green-soft);color:var(--green)}
+
+  .model{border-radius:12px;background:var(--gray-soft);padding:10px 12px;margin-bottom:12px;min-height:150px}
+  .model .lbl{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+  .model .text{font-weight:600;margin:2px 0 8px;font-size:14px;min-height:21px}
+  .vec{display:flex;gap:2px;height:16px;margin-bottom:8px}
+  .vec i{flex:1;border-radius:2px;background:#c9d3e0;transition:background .2s}
+  .conf{display:grid;grid-template-columns:1fr;gap:4px}
+  .conf .row{display:grid;grid-template-columns:150px 1fr 50px;gap:8px;align-items:center;font-size:12.5px}
+  .conf .track{height:10px;border-radius:5px;background:#fff;position:relative;overflow:hidden}
+  .conf .fill{position:absolute;inset:0 auto 0 0;width:0;border-radius:5px 4px 4px 5px;background:var(--blue);transition:width .5s}
+  .conf .limit{position:absolute;top:-2px;bottom:-2px;width:2px;background:var(--ink);left:70%}
+  .conf .v{text-align:right;font-variant-numeric:tabular-nums}
+  .legend{font-size:11.5px;color:var(--muted);margin-top:6px}
+
+  .teams{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+  .bucket{border:1px solid var(--line);border-radius:10px;padding:6px 9px;font-size:12.5px;transition:border-color .3s}
+  .bucket.hit{border-color:var(--green)}
+  .bucket.person{grid-column:1 / -1;border-style:dashed}
+  .bucket.person.hit{border-color:var(--amber)}
+  .bucket b{font-weight:600}
+  .bucket .n{float:right;font-variant-numeric:tabular-nums;color:var(--muted)}
+  .bucket .ids{display:flex;flex-wrap:wrap;gap:3px;margin-top:3px;min-height:4px}
+  .bucket .ids span{font-family:ui-monospace,Consolas,monospace;font-size:11px;border-radius:5px;padding:0 5px;background:var(--gray-soft);animation:drop .4s ease-out}
+  .bucket .ids span.u{background:var(--red-soft);color:var(--red)}
+  @keyframes drop{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
+
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:16px}
+  .stat b{display:block;font-size:24px;font-variant-numeric:tabular-nums}
+  .stat span{color:var(--muted);font-size:13px}
+  .limits{margin-top:16px}
+  .limits ul{margin:0;padding-left:18px;color:var(--muted);font-size:13px}
+  footer{margin-top:22px;color:var(--muted);font-size:13px}
+  footer a{color:var(--blue)}
+
+  @media (max-width:860px){
+    .pipeline{grid-template-columns:repeat(2,1fr)} .grid{grid-template-columns:1fr} .stats{grid-template-columns:1fr 1fr}
+  }
+  @media (max-width:520px){
+    main{padding:18px 12px 36px} header h1{font-size:21px}
+    .stage{padding:10px} .stage p{display:none}
+    .conf .row{grid-template-columns:110px 1fr 40px}
+    .teams{grid-template-columns:1fr}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}
+  }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Customer messages → the right team, or a person when unsure</h1>
+    <p>A small language model reads each bank customer message on a normal CPU, picks one of 8 teams and flags urgent cases. No API key, no cost per message. Press play to watch it sort the inbox.</p>
+    <span class="note">Replay of a real run of router.py on sample_messages.csv · all 12 messages scored in one batch; the numbers are the model's real outputs · made-up sample messages; the model was trained and tested on the public Banking77 dataset</span>
+  </header>
+
+  <div class="controls">
+    <button class="primary" id="play">▶ Sort the inbox</button>
+    <button class="secondary" id="reset">Reset</button>
+    <span class="status" id="status">Ready. 12 new messages.</span>
+  </div>
+
+  <section class="pipeline" aria-label="Steps">
+    <div class="stage" id="s1"><div class="num">Step 1</div><h3>Embedding</h3><p>Message → 384 numbers (MiniLM, ONNX)</p></div>
+    <div class="stage" id="s2"><div class="num">Step 2</div><h3>77 topics</h3><p>Logistic regression gives probabilities</p></div>
+    <div class="stage" id="s3"><div class="num">Step 3</div><h3>Team sure?</h3><p>Topics added per team, at least 70%</p></div>
+    <div class="stage" id="s4"><div class="num">Step 4</div><h3>Urgent?</h3><p>Own low limit: missing a stolen card costs more</p></div>
+  </section>
+
+  <section class="grid">
+    <div class="card">
+      <h2>Inbox <small>sample_messages.csv</small></h2>
+      <div class="inbox" id="inbox"></div>
+    </div>
+    <div class="card">
+      <h2>Model <small>runs on a laptop CPU</small></h2>
+      <div class="model">
+        <div class="lbl">Reading</div>
+        <div class="text" id="mtext">–</div>
+        <div class="vec" id="vec"></div>
+        <div class="conf" id="conf"></div>
+        <div class="legend">Bar = how sure the model is about each team. Black line = 70%: below it, a person decides.</div>
+      </div>
+      <div class="teams" id="teams"></div>
+    </div>
+  </section>
+
+  <section class="stats">
+    <div class="card stat"><b>93.0%</b><span>right topic out of 77, on 3,080 unseen test messages</span></div>
+    <div class="card stat"><b>99.2%</b><span>of auto-routed messages reach the right team (2,907 of 2,930)</span></div>
+    <div class="card stat"><b>277 / 280</b><span>urgent messages flagged, 15 false alarms in 2,800</span></div>
+    <div class="card stat"><b>≈ 2 ms</b><span>per message on an Intel i5 laptop, in batches</span></div>
+  </section>
+
+  <section class="card limits">
+    <h2>Limits I found while testing</h2>
+    <ul>
+      <li>English only. Malay and Roman Urdu messages go to a person; "Kad saya hilang semalam" was not flagged as urgent.</li>
+      <li>Off-topic messages can be flagged urgent, as T-009 "Do you sell phone cases?" shows above. It still goes to a person.</li>
+      <li>The 8 teams are my own grouping of the 77 Banking77 topics. A real bank would use its own teams and messages.</li>
+    </ul>
+  </section>
+
+  <footer>
+    Code, model, tests and every wrong route:
+    <a href="https://github.com/FatimaShiraz05/support-ticket-router">github.com/FatimaShiraz05/support-ticket-router</a>.
+  </footer>
+</main>
+
+<script>
+// Each result is copied from a real run of router.route() on sample_messages.csv. Confidence = the model's team probability.
+const MSG = [
+  {id:"T-001", text:"I lost my card on the train this morning", team:"Security and fraud", guess:"Security and fraud", conf:0.765, urgent:true, topic:"lost_or_stolen_card", runner:["Card orders and delivery",0.187]},
+  {id:"T-002", text:"My new card has not come yet and it has been two weeks", team:"Card orders and delivery", guess:"Card orders and delivery", conf:0.997, urgent:false, topic:"card_arrival"},
+  {id:"T-003", text:"The machine gave me 50 but my account says 100", team:"Cash and ATM", guess:"Cash and ATM", conf:0.920, urgent:false, topic:"wrong_amount_of_cash_received"},
+  {id:"T-004", text:"There is a payment on my account that I never made", team:"Security and fraud", guess:"Security and fraud", conf:0.998, urgent:true, topic:"card_payment_not_recognised"},
+  {id:"T-005", text:"How long does a transfer to Spain take?", team:"Transfers", guess:"Transfers", conf:0.967, urgent:false, topic:"transfer_timing"},
+  {id:"T-006", text:"I cannot remember my passcode", team:"Account and identity", guess:"Account and identity", conf:0.998, urgent:false, topic:"passcode_forgotten"},
+  {id:"T-007", text:"Can I top up with cash?", team:"Top-ups", guess:"Top-ups", conf:0.983, urgent:false, topic:"top_up_by_cash_or_cheque"},
+  {id:"T-008", text:"I want to close my account", team:"Account and identity", guess:"Account and identity", conf:0.997, urgent:false, topic:"terminate_account"},
+  {id:"T-009", text:"Do you sell phone cases?", team:"Person decides", guess:"Card use and payments", conf:0.258, urgent:true, topic:"lost_or_stolen_phone", runner:["Security and fraud",0.232]},
+  {id:"T-010", text:"Why is the exchange rate different from the one I saw yesterday?", team:"Fees and exchange rates", guess:"Fees and exchange rates", conf:0.996, urgent:false, topic:"card_payment_wrong_exchange_rate"},
+  {id:"T-011", text:"hello", team:"Person decides", guess:"Account and identity", conf:0.473, urgent:false, topic:"terminate_account", short:true, runner:["Card orders and delivery",0.152]},
+  {id:"T-012", text:"My contactless stopped working today", team:"Card use and payments", guess:"Card use and payments", conf:0.997, urgent:false, topic:"contactless_not_working"},
+];
+const TEAMS = ["Account and identity","Card orders and delivery","Card use and payments","Cash and ATM","Fees and exchange rates","Security and fraud","Top-ups","Transfers"];
+const PERSON = "Person decides";
+const $ = id => document.getElementById(id);
+const wait = ms => new Promise(r => setTimeout(r, matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : ms));
+let token = 0;
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+const slug = t => t.replace(/[^a-z]/gi,"");
+
+function draw(){
+  $("inbox").innerHTML = MSG.map(m => `<div class="msg" id="m${m.id}"><span class="id">${m.id}</span>
+    <div>${esc(m.text)}<span class="res"></span></div><span class="flag"></span></div>`).join("");
+  $("teams").innerHTML = TEAMS.map(t => `<div class="bucket" id="b${slug(t)}"><b>${t}</b><span class="n">0</span><div class="ids"></div></div>`).join("")
+    + `<div class="bucket person" id="b${slug(PERSON)}"><b>A person decides</b><span class="n">0</span><div class="ids"></div></div>`;
+  $("vec").innerHTML = Array.from({length:48}, () => "<i></i>").join("");
+  $("conf").innerHTML = ""; $("mtext").textContent = "–";
+}
+function stage(n){ [1,2,3,4].forEach(i => $("s"+i).classList.toggle("active", i === n)); }
+function bars(m){
+  // The best team and, where it matters, the runner-up. The rest of the probability is spread thinly over the other teams.
+  const rows = [[m.guess, m.conf]];
+  if (m.runner) rows.push(m.runner);
+  $("conf").innerHTML = rows.map(([t,p]) => `<div class="row"><span>${esc(t)}</span>
+    <div class="track"><div class="fill" data-w="${(p*100).toFixed(1)}"></div><div class="limit"></div></div><span class="v">${(p*100).toFixed(1)}%</span></div>`).join("");
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    for (const f of $("conf").querySelectorAll(".fill")){
+      f.style.width = f.dataset.w + "%"; if (+f.dataset.w < 70) f.style.background = "var(--amber)";
+    }
+  }));
+}
+function reset(){ token++; draw(); [1,2,3,4].forEach(i => $("s"+i).classList.remove("active","done")); $("play").disabled = false; $("status").textContent = "Ready. 12 new messages."; }
+
+async function run(){
+  const my = ++token, alive = () => my === token;
+  $("play").disabled = true;
+  let person = 0, urgent = 0;
+  for (const m of MSG){
+    if (!alive()) return;
+    const el = $("m"+m.id); el.classList.add("scan");
+    $("status").textContent = `Reading ${m.id}…`;
+    $("mtext").textContent = "“" + m.text + "”"; $("conf").innerHTML = "";
+
+    stage(1);
+    const cells = [...$("vec").children];
+    for (let k = 0; k < 3; k++){ cells.forEach(c => c.style.background = `hsl(220 70% ${45 + Math.random()*40}%)`); await wait(110); }
+    if (!alive()) return;
+
+    stage(2); await wait(300); if (!alive()) return;
+    stage(3); bars(m); await wait(800); if (!alive()) return;
+    stage(4); await wait(250); if (!alive()) return;
+
+    const sure = m.team !== PERSON;
+    const res = el.querySelector(".res"), flag = el.querySelector(".flag");
+    const why = m.short ? "too short to say anything" : (sure ? `${(m.conf*100).toFixed(1)}% sure · topic ${m.topic}` : `only ${(m.conf*100).toFixed(1)}% sure, best guess ${m.guess}`);
+    res.innerHTML = `<span class="tag ${sure ? "team" : "person"}">${esc(sure ? m.team : "A person decides")}</span> ${esc(why)}`;
+    if (m.urgent){ flag.innerHTML = '<span class="tag urgent">urgent</span>'; urgent++; }
+    if (!sure) person++;
+
+    const b = $("b"+slug(m.team)); b.classList.add("hit");
+    const n = b.querySelector(".n"); n.textContent = +n.textContent + 1;
+    const chip = document.createElement("span"); chip.textContent = m.id; if (m.urgent) chip.className = "u";
+    b.querySelector(".ids").appendChild(chip);
+    el.classList.remove("scan"); el.classList.add("gone");
+    await wait(250);
+  }
+  stage(0);
+  $("status").textContent = `Done: ${12 - person} routed to a team, ${person} sent to a person, ${urgent} flagged urgent (T-009 is a false alarm).`;
+}
+
+$("play").onclick = run;
+$("reset").onclick = reset;
+reset();
+</script>
+</body>
+</html>
